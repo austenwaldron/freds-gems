@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fred's Gems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0d1411;
+    --bg2:#121b17;
+    --surface:#18221d;
+    --surface-2:#1f2b24;
+    --hair:rgba(201,162,39,.20);
+    --hair-soft:rgba(236,231,216,.08);
+    --brass:#c9a227;
+    --brass-bright:#e9cf7a;
+    --ink:#ece7d8;
+    --muted:#8f9a8f;
+
+    --c-ornamental:#8a94a6;
+    --c-semiprecious:#5fa67c;
+    --c-fancy:#d99a3d;
+    --c-precious:#5b8def;
+    --c-hardstones:#b59a6b;
+    --c-shells:#cbc4e0;
+    --c-gems:#b07bdc;
+    --c-jewels:#e0566a;
+    --c-stonechart:#e9cf7a;
+
+    --accent:var(--brass-bright);
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 80% at 50% -10%, #1a2620 0%, var(--bg) 60%) fixed,
+      var(--bg);
+    color:var(--ink);
+    font-family:"IBM Plex Mono","SF Mono",ui-monospace,Menlo,monospace;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding:28px 16px 64px;
+  }
+  .wrap{max-width:580px;margin:0 auto}
+
+  /* ---------- Header ---------- */
+  header{text-align:center;margin-bottom:26px}
+  .eyebrow{
+    font-size:11px;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--brass);font-weight:500;
+  }
+  h1{
+    font-family:"Cormorant Garamond",Georgia,serif;
+    font-weight:600;font-size:clamp(38px,11vw,58px);
+    line-height:.95;margin:.18em 0 .12em;letter-spacing:.01em;
+    color:var(--ink);
+  }
+  h1 .amp{color:var(--brass)}
+  .sub{font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+  .rule{
+    height:1px;width:64px;margin:18px auto 0;
+    background:linear-gradient(90deg,transparent,var(--brass),transparent);
+  }
+
+  /* ---------- Bench (controls) ---------- */
+  .bench{
+    background:var(--surface);
+    border:1px solid var(--hair);
+    border-radius:12px;
+    padding:18px 18px 20px;
+    margin-bottom:18px;
+    box-shadow:0 18px 40px -28px #000;
+  }
+  .qty-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+  .qty-label{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .seg{display:inline-flex;border:1px solid var(--hair);border-radius:8px;overflow:hidden}
+  .seg button{
+    background:transparent;border:0;color:var(--muted);
+    font-family:inherit;font-size:13px;font-weight:500;
+    padding:7px 14px;cursor:pointer;transition:background .15s,color .15s;
+  }
+  .seg button + button{border-left:1px solid var(--hair)}
+  .seg button.on{background:rgba(201,162,39,.14);color:var(--brass-bright)}
+  .seg button:hover{color:var(--ink)}
+
+  .draw{
+    width:100%;
+    font-family:"Cormorant Garamond",Georgia,serif;
+    font-size:26px;font-weight:600;letter-spacing:.04em;
+    color:#1a130a;
+    background:linear-gradient(180deg,var(--brass-bright),var(--brass));
+    border:0;border-radius:10px;
+    padding:14px 18px;cursor:pointer;
+    box-shadow:0 8px 22px -10px rgba(201,162,39,.6),inset 0 1px 0 rgba(255,255,255,.35);
+    transition:transform .08s ease, filter .15s;
+  }
+  .draw:hover{filter:brightness(1.06)}
+  .draw:active{transform:translateY(1px)}
+  .draw:focus-visible{outline:2px solid var(--brass-bright);outline-offset:3px}
+  .draw:disabled{filter:saturate(.55) brightness(.88);cursor:default}
+
+  .sound{
+    display:block;margin:11px auto 0;
+    background:transparent;border:0;color:var(--muted);
+    font-family:inherit;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    cursor:pointer;padding:4px 8px;border-radius:6px;transition:color .15s;
+  }
+  .sound:hover{color:var(--ink)}
+  .sound[aria-pressed="false"]{color:#6a7068;text-decoration:line-through}
+  .sound:focus-visible{outline:1px solid var(--brass);outline-offset:2px}
+
+  /* ---------- Reveal ---------- */
+  .reveal{
+    background:linear-gradient(180deg,var(--surface-2),var(--surface));
+    border:1px solid var(--hair);
+    border-radius:12px;
+    padding:22px 18px 24px;
+    margin-bottom:18px;
+    text-align:center;
+    min-height:212px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .rolls{
+    display:flex;gap:10px;justify-content:center;align-items:stretch;
+    width:100%;margin-bottom:18px;
+  }
+  .roll{
+    flex:1;max-width:188px;
+    border:1px solid var(--hair-soft);border-radius:9px;
+    padding:9px 8px 10px;background:rgba(0,0,0,.18);
+    text-align:left;
+  }
+  .roll .tag{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .roll .die{
+    font-size:13px;color:var(--muted);margin-top:5px;display:flex;align-items:baseline;gap:7px;
+  }
+  .roll .num{
+    font-size:23px;font-weight:600;color:var(--brass-bright);
+    font-variant-numeric:tabular-nums;min-width:1.6em;display:inline-block;
+  }
+  .roll .arrow{color:var(--brass);opacity:.7}
+  .roll .into{color:var(--ink);font-size:12.5px;font-weight:500}
+
+  .gem{
+    width:78px;height:78px;margin:2px auto 14px;
+    position:relative;
+    filter:drop-shadow(0 6px 14px rgba(0,0,0,.5));
+  }
+  .gem .facet{
+    position:absolute;inset:0;
+    clip-path:polygon(50% 0,85% 18%,100% 50%,85% 82%,50% 100%,15% 82%,0 50%,15% 18%);
+    background:
+      conic-gradient(from 25deg,
+        color-mix(in srgb,var(--accent) 92%,#fff) 0deg,
+        color-mix(in srgb,var(--accent) 55%,#000) 60deg,
+        color-mix(in srgb,var(--accent) 88%,#fff) 130deg,
+        color-mix(in srgb,var(--accent) 45%,#000) 210deg,
+        color-mix(in srgb,var(--accent) 80%,#fff) 300deg,
+        color-mix(in srgb,var(--accent) 55%,#000) 360deg);
+  }
+  .gem .glint{
+    position:absolute;inset:0;
+    clip-path:polygon(50% 0,72% 30%,50% 52%,28% 30%);
+    background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,0));
+    opacity:.7;
+  }
+  .gem.empty{filter:none}
+  .gem.empty .facet{
+    background:none;border:1px dashed var(--hair);
+    clip-path:polygon(50% 0,85% 18%,100% 50%,85% 82%,50% 100%,15% 82%,0 50%,15% 18%);
+  }
+  .gem.empty .glint{display:none}
+
+  .stone-cat{
+    font-size:10.5px;letter-spacing:.26em;text-transform:uppercase;
+    color:var(--accent);font-weight:500;margin-bottom:2px;
+  }
+  .stone-name{
+    font-family:"Cormorant Garamond",Georgia,serif;
+    font-weight:600;font-size:clamp(30px,8.5vw,44px);line-height:1;
+    color:var(--ink);margin:0;
+  }
+  .stone-value{
+    margin-top:9px;font-size:15px;font-weight:500;color:var(--brass-bright);
+    font-variant-numeric:tabular-nums;
+  }
+  .stone-note{margin-top:5px;font-size:11px;color:var(--muted)}
+  .placeholder{color:var(--muted);font-size:13px;letter-spacing:.03em;line-height:1.6}
+
+  .reveal.flash .gem,.reveal.flash .stone-name,
+  .reveal.flash .stone-cat,.reveal.flash .stone-value{
+    animation:rise .42s cubic-bezier(.2,.7,.3,1) both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+
+  /* ---------- Ledger ---------- */
+  .ledger{
+    background:var(--surface);
+    border:1px solid var(--hair);
+    border-radius:12px;overflow:hidden;
+  }
+  .ledger-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:13px 16px;border-bottom:1px solid var(--hair);
+  }
+  .ledger-head .title{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--brass)}
+  .clear{
+    background:transparent;border:1px solid var(--hair);color:var(--muted);
+    font-family:inherit;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    padding:5px 11px;border-radius:7px;cursor:pointer;transition:color .15s,border-color .15s;
+  }
+  .clear:hover{color:var(--ink);border-color:var(--brass)}
+  .clear:disabled{opacity:.4;cursor:default}
+
+  .manifest{list-style:none;margin:0;padding:0;max-height:340px;overflow-y:auto}
+  .manifest li{
+    display:flex;align-items:center;gap:11px;
+    padding:10px 16px;border-bottom:1px solid var(--hair-soft);
+    font-size:13px;
+  }
+  .manifest li:last-child{border-bottom:0}
+  .dot{width:9px;height:9px;border-radius:2px;transform:rotate(45deg);flex:none;background:var(--rc,#888)}
+  .m-name{flex:1;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .m-cat{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);flex:none}
+  .m-val{color:var(--brass-bright);font-variant-numeric:tabular-nums;flex:none;min-width:64px;text-align:right}
+  .empty-row{padding:22px 16px;color:var(--muted);font-size:12.5px;text-align:center;letter-spacing:.03em}
+
+  .ledger-foot{
+    display:flex;align-items:baseline;justify-content:space-between;
+    padding:14px 16px;border-top:1px solid var(--hair);
+    background:rgba(201,162,39,.05);
+  }
+  .ledger-foot .lab{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .ledger-foot .total{
+    font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:26px;
+    color:var(--brass-bright);font-variant-numeric:tabular-nums;
+  }
+  .ledger-foot .count{font-size:10.5px;color:var(--muted);letter-spacing:.08em}
+
+  footer.note{
+    margin-top:18px;font-size:11px;line-height:1.7;color:var(--muted);
+    letter-spacing:.01em;text-align:center;
+  }
+  footer.note b{color:var(--ink);font-weight:500}
+
+  @media (prefers-reduced-motion:reduce){
+    .reveal.flash .gem,.reveal.flash .stone-name,
+    .reveal.flash .stone-cat,.reveal.flash .stone-value{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">Gem Hoard</div>
+    <h1>Fred&rsquo;s Gems</h1>
+    <div class="sub">Roll a d100 for the table, a d100 for the stone.</div>
+    <div class="rule"></div>
+  </header>
+
+  <section class="bench">
+    <div class="qty-row">
+      <span class="qty-label">Stones per draw</span>
+      <div class="seg" id="seg">
+        <button data-q="1" class="on">1</button>
+        <button data-q="3">3</button>
+        <button data-q="5">5</button>
+        <button data-q="10">10</button>
+      </div>
+    </div>
+    <button class="draw" id="draw">Draw a stone</button>
+    <button class="sound" id="sound" aria-pressed="true">&#9834; Sound on</button>
+  </section>
+
+  <section class="reveal" id="reveal" aria-live="polite">
+    <div class="rolls" id="rolls" hidden>
+      <div class="roll">
+        <div class="tag">Roll 1 · table</div>
+        <div class="die">d100 <span class="num" id="r1">—</span></div>
+        <div class="die"><span class="arrow">→</span> <span class="into" id="r1into">—</span></div>
+      </div>
+      <div class="roll">
+        <div class="tag">Roll 2 · stone</div>
+        <div class="die">d100 <span class="num" id="r2">—</span></div>
+        <div class="die"><span class="arrow">→</span> <span class="into" id="r2into">—</span></div>
+      </div>
+    </div>
+
+    <div class="gem empty" id="gem"><div class="facet"></div><div class="glint"></div></div>
+    <div id="result">
+      <p class="placeholder">No stone drawn yet.<br>Pull the first one from the hoard.</p>
+    </div>
+  </section>
+
+  <section class="ledger">
+    <div class="ledger-head">
+      <span class="title">Hoard Manifest</span>
+      <button class="clear" id="clear" disabled>Clear</button>
+    </div>
+    <ul class="manifest" id="manifest">
+      <li class="empty-row">The manifest is empty.</li>
+    </ul>
+    <div class="ledger-foot">
+      <div>
+        <div class="lab">Total value</div>
+        <div class="count" id="count">0 stones</div>
+      </div>
+      <div class="total" id="total">0 gp</div>
+    </div>
+  </section>
+
+  <footer class="note">
+    Two percentile rolls per stone, per your chart. Rolls that land in a gap on a
+    table are re-rolled automatically.<br>
+    Total is <b>approximate</b> — silver is counted at 10 sp = 1 gp, dice values
+    (e.g. Ivory) are rolled, and per-lb / per-plate prices count as one unit.
+  </footer>
+
+</div>
+
+<script>
+/* ----------------------------------------------------------------
+   DATA  — transcribed from the physical chart.
+   Each table entry: [min, max, name, value].  (Stone chart = single numbers.)
+   Edit any row here if a reading is off; nothing else needs to change.
+-----------------------------------------------------------------*/
+const BASE = [
+  [1,25,"ornamental"],[26,50,"semiprecious"],[51,65,"fancy"],
+  [66,80,"precious"],[81,90,"hardstones"],[91,91,"shells"],
+  [92,95,"gems"],[96,96,"jewels"],[97,100,"stonechart"]
+];
+
+const CATS = {
+  ornamental:{label:"Ornamental"},
+  semiprecious:{label:"Semiprecious"},
+  fancy:{label:"Fancy"},
+  precious:{label:"Precious"},
+  hardstones:{label:"Hard Stones"},
+  shells:{label:"Shells"},
+  gems:{label:"Gems"},
+  jewels:{label:"Jewels"},
+  stonechart:{label:"Stone Chart"}
+};
+
+const TABLES = {
+  ornamental:[
+    [1,2,"Amethyst","05 gp"],[3,4,"Algae","05 gp"],[5,6,"Augelite","10 gp"],
+    [7,8,"Azurite","10 gp"],[9,10,"Banded agate","10 gp"],[11,12,"Bluestone","10 gp"],
+    [13,14,"Blue quartz","10 gp"],[15,16,"Chrysocolla","05 gp"],[17,18,"Corstal","05 gp"],
+    [19,20,"Crown of silver","10 gp"],[21,22,"Disthene","10 gp"],[23,24,"Epidote","05 gp"],
+    [25,26,"Eye agate","10 gp"],[27,28,"Fire agate","10 gp"],[29,30,"Fluorspar","05 gp"],
+    [31,32,"Frost agate","10 gp"],[33,34,"Garnet","10 gp"],[35,36,"Greenstone","05 gp"],
+    [37,38,"Hematite","10 gp"],[39,40,"Jacinth","05 gp"],[41,42,"Lapis lazuli","10 gp"],
+    [43,44,"Lynx eye","05 gp"],[45,46,"Malachite","10 gp"],[47,48,"Rock","00 gp"],
+    [49,50,"Moonstone","01 gp"],[51,52,"Nelvine","05 gp"],[53,54,"Nune","10 gp"],
+    [55,56,"Obsidian","10 gp"],[57,58,"Oolite","05 gp"],[59,60,"Ophealine","05 gp"],
+    [61,62,"Rhodochrosite","05 gp"],[63,64,"Rosaline","10 gp"],[65,66,"Saganite","05 gp"],
+    [67,68,"Stauralite","10 gp"],[69,70,"Sarbossa","05 gp"],[71,72,"Satin spar","10 gp"],
+    [73,74,"Sharpstone","10 gp"],[75,76,"Sheen","05 gp"],[77,78,"Silkstone","05 gp"],
+    [79,80,"Snowflake obsidian","10 gp"],[81,82,"Sunstone","10 gp"],[83,84,"Thuparlial","05 gp"],
+    [85,86,"Tigereye agate","10 gp"],[87,88,"Turquoise","10 gp"],[89,90,"Variscite","05 gp"],
+    [91,92,"Violine","10 gp"],[93,94,"Webstone","10 gp"],[95,96,"Wonderstone","05 gp"],
+    [97,98,"Woodtine","05 gp"],[99,100,"Zarbrina","10 gp"]
+  ],
+  semiprecious:[
+    [1,2,"Alestone","50 gp"],[3,4,"Andar","15 gp"],[5,6,"Aventurine","20 gp"],
+    [7,10,"Bloodstone","50 gp"],[11,12,"Boakhar","40 gp"],[13,15,"Carnelian","25 gp"],
+    [16,18,"Chalcedony","15 gp"],[19,21,"Chrysoprase","30 gp"],[22,24,"Citrine","50 gp"],
+    [25,26,"Clelophane","25 gp"],[27,28,"Datchas","40 gp"],[29,30,"Flawed – Red","00 gp"],
+    [31,32,"Gold sheen","50 gp"],[33,34,"Hambergyle","30 gp"],[35,36,"Hydrophane","25 gp"],
+    [37,38,"Hypersthene","40 gp"],[39,40,"Iol","40 gp"],[41,42,"Irtios","20 gp"],
+    [43,45,"Jasper","50 gp"],[46,47,"Luriyl","25 gp"],[48,49,"Malacon","50 gp"],
+    [50,51,"Mellochrysos","20 gp"],[52,54,"Moonstone","50 gp"],[55,56,"Mykaro","30 gp"],
+    [57,58,"Mynteer","40 gp"],[59,62,"Onyx","50 gp"],[63,64,"Orprase","50 gp"],
+    [65,66,"Phenalope","20 gp"],[67,69,"Rainbow obsidian","50 gp"],[70,70,"Rock crystal","00 gp"],
+    [71,74,"Samarskite","25 gp"],[75,77,"Sardonyx","25 gp"],[78,80,"Serpentine","50 gp"],
+    [81,82,"Skydrop","50 gp"],[83,86,"Smoky quartz","50 gp"],[87,88,"Spodumene","30 gp"],
+    [89,91,"Star rose quartz","50 gp"],[92,93,"Tabasheer","50 gp"],[94,95,"Tchazar","20 gp"],
+    [96,97,"Witherite","40 gp"],[98,100,"Zircon","50 gp"]
+  ],
+  fancy:[
+    [1,6,"Alexandrite","100 gp"],[7,14,"Amber","100 gp"],[23,26,"Angela's skin","75 gp"],
+    [27,30,"Brandeen","60 gp"],[31,36,"Chrysoberyl","100 gp"],[37,44,"Coral","75 gp"],
+    [45,50,"Jade","100 gp"],[51,54,"Rock","000 gp"],[55,60,"Jet","100 gp"],
+    [61,64,"Kornerupine","75 gp"],[65,68,"Laeral's tears","75 gp"],[69,72,"Octel","100 gp"],
+    [73,76,"Scapra","100 gp"],[77,80,"Shandon","60 gp"],[81,85,"Sun stone","100 gp"],
+    [86,88,"Star diopside","100 gp"],[89,92,"Tourmaline","100 gp"],[93,94,"Tremair","60 gp"],
+    [95,96,"Ulvaen","75 gp"],[97,98,"Waterstar","100 gp"],[99,100,"Ziose","100 gp"]
+  ],
+  precious:[
+    [1,7,"Aquamarine","500 gp"],[8,14,"Amethyst","300 gp"],[15,21,"Flamedance","500 gp"],
+    [22,29,"Garnet","400 gp"],[30,37,"Heliodor","300 gp"],[38,44,"Horn coral","500 gp"],
+    [45,51,"Flawed – Black","000 gp"],[52,59,"Pearl","500 gp"],[60,67,"Peridot","300 gp"],
+    [68,75,"Raindrop","400 gp"],[76,81,"Rusteen","500 gp"],[82,88,"Sphene","500 gp"],
+    [89,95,"Spinel","300 gp"],[96,100,"Topaz","500 gp"]
+  ],
+  hardstones:[
+    [1,6,"Alabaster","5 sp"],[7,12,"Archon","2 gp"],[13,18,"Hornbill ivory","7 sp"],
+    [19,24,"Iris agate","002 gp"],[25,30,"Ivory","1d6 gp"],[31,36,"Lumachella","26 sp"],
+    [37,42,"Luspeel","3 gp"],[43,48,"Marble","3 gp"],[49,54,"Meerschaum","2 gp"],
+    [55,60,"Pipestone","1 gp"],[61,66,"Psaedros","6 sp"],[67,72,"Serpentine","3 gp"],
+    [73,78,"Soapstone","9 sp"],[79,79,"Ordinary rock","0000 gp"],[80,85,"Sulabra","7 sp"],
+    [86,91,"Tempskya","1 gp"],[92,95,"Turritella","8 sp"],[96,100,"Xylopal","22 sp"]
+  ],
+  shells:[
+    [1,4,"Abalone – red","10 gp"],[5,7,"Abalone – green","25 gp"],[8,14,"Black helmet","45 gp"],
+    [15,21,"Conch","10 gp"],[22,28,"Tiger cowrie","10 gp"],[29,33,"Pearl cowrie","20 gp"],
+    [34,36,"Opal cowrie","100 gp"],[37,37,"Purple star cowrie","4000 gp"],[38,44,"Flame helm","50 gp"],
+    [45,51,"Horned helm","50 gp"],[52,58,"Mother-of-pearl","5 sp/lb"],[59,65,"Nacre","1 gp/lb"],
+    [66,79,"Nautilus","5 gp"],[80,94,"Red helmet","20 gp"],[95,98,"Sardonyx helm","1d6-1 gp per shell plate"],
+    [99,100,"Plain shell","0 gp"]
+  ],
+  gems:[
+    [1,2,"Beljuril","005 gp"],[3,12,"Fire opal","1000 gp"],[13,24,"Jasmal","900 gp"],
+    [25,32,"Moonbar","700 gp"],[33,40,"Opal","600 gp"],[41,48,"Flawed – Black","000 gp"],
+    [49,56,"Orl","700 gp"],[57,64,"Ravenar","900 gp"],[65,72,"Red tears","1000 gp"],
+    [73,76,"Sapphire","1000 gp"],[77,79,"Sho amethyst","600 gp"],[80,82,"Shou topaz","800 gp"],
+    [83,89,"Tomb jade","1000 gp"],[90,94,"Water opal","900 gp"],[95,100,"Zendalure","600 gp"]
+  ],
+  jewels:[
+    [1,6,"Banded agate","300 gp"],[7,17,"Flawed jewel","0000 gp"],[18,20,"Black sapphire","005 gp"],
+    [21,36,"Diamond","2000 gp"],[37,47,"Emerald","1000 gp"],[48,58,"Jacinth","1000 gp"],
+    [59,69,"King's tears","3000 gp"],[70,71,"Rogue stone","5000 gp"],[72,83,"Ruby","3000 gp"],
+    [84,85,"Sho emerald","005 gp"],[86,93,"Star ruby","2000 gp"],[94,100,"Star sapphire","5000 gp"]
+  ],
+  stonechart:[
+    [1,1,"Star Metal","7000 gp"],[2,2,"Amaratha","0005 gp"],[3,3,"Black Opal","0001 gp"],
+    [4,4,"Bloodstone","50 gp"],[5,5,"Alexandrite","100 gp"],[6,6,"Fire Opal","0001 gp"],
+    [7,7,"Blue Quartz","10 gp"],[8,8,"Rouge Stone","5000 gp"],[9,9,"Jasper","50 gp"],
+    [10,10,"Jade","100 gp"],[11,11,"Jasmal","1000 gp"],[12,12,"Malachite","10 gp"],
+    [13,13,"Orprase","50 gp"],[14,14,"Octel","100 gp"],[15,15,"Sho Amethyst","1000 gp"],
+    [16,16,"Frost Agate","10 gp"],[17,17,"Serpentine","50 gp"],[18,18,"Jacinth","5000 gp"],
+    [19,19,"Jet","100 gp"],[20,20,"Orbaline","500 gp"],[21,21,"Silkstone","10 gp"],
+    [22,22,"Moon bar","1000 gp"],[23,23,"Rock crystal","5 gp"],[24,24,"Iaeral's Tears","100 gp"],
+    [25,25,"Star Ruby","5000 gp"],[26,26,"Sunstone","10 gp"],[27,27,"Opal – flawed","0001 gp"],
+    [28,28,"Rainbow Obsidian","50 gp"],[29,29,"Star diopside","100 gp"],[30,30,"Turquoise","10 gp"],
+    [31,31,"Amaratha","500 gp"],[32,32,"Skydrop","50 gp"],[33,33,"Topaz","500 gp"],
+    [34,34,"Mynteer","50 gp"],[35,35,"Snowflake Obsidian","10 gp"],[36,36,"Orblen","1000 gp"],
+    [37,37,"Star rose quartz","50 gp"],[38,38,"Alabaster","5 sp"],[39,39,"Nune","10 gp"],
+    [40,40,"King's Tears","0005 gp"],[41,41,"Carnelian","50 gp"],[42,42,"Soapstone","9 sp"],
+    [43,43,"Orl","1000 gp"],[44,44,"Oolite","10 gp"],[45,45,"Andar","50 gp"],
+    [46,46,"Sho L Topaz","1000 gp"],[47,47,"Satin spar","10 gp"],[48,48,"Star Sapphire","4000 gp"],
+    [49,49,"Violine","10 gp"],[50,50,"Star Metal","10000 gp"],[51,51,"Hematite","10 gp"],
+    [52,52,"Citrine","50 gp"],[53,53,"Zendalure","0000 gp"],[54,54,"Tourmaline","100 gp"],
+    [55,55,"Lapis lazuli","10 gp"],[56,56,"Emerald","2000 gp"],[57,57,"Moonstone","50 gp"],
+    [58,58,"Peridot","500 gp"],[59,59,"Coral","100 gp"],[60,60,"Obsidian","10 gp"],
+    [61,61,"Sapphire","1000 gp"],[62,62,"Onyx","50 gp"],[63,63,"Pearl","500 gp"],
+    [64,64,"Lynx Eye","10 gp"],[65,65,"Diamond","5000 gp"],[66,66,"Scapara","100 gp"],
+    [67,67,"Moss agate","10 gp"],[68,68,"Spinel","500 gp"],[69,69,"Octel","100 gp"],
+    [70,70,"Mynteer","50 gp"],[71,71,"Red Tears","1000 gp"],[72,72,"Nelvine","10 gp"],
+    [73,73,"Hyaline","10 gp"],[74,74,"Zircon","50 gp"],[75,75,"Beljuril","500 gp"],
+    [76,76,"Angelar's skin","100 gp"],[77,77,"Ophealine","10 gp"],[78,78,"Komerupine","100 gp"],
+    [79,79,"Orprase","50 gp"],[80,80,"Ravenar","0001 gp"],[81,81,"Sulabra","0007 sp"],
+    [82,82,"Mykaro","50 gp"],[83,83,"Tigereye agate","10 gp"],[84,84,"Sinhalite","100 gp"],
+    [85,85,"Water Opal","1000 gp"],[86,86,"Alestone","50 gp"],[87,87,"Lumachella","26 gp"],
+    [88,88,"Ruby","3000 gp"],[89,89,"Woodtine","10 gp"],[90,90,"Iol","50 gp"],
+    [91,91,"Tomb jade","1000 gp"],[92,92,"Turritella","0008 sp"],[93,93,"Phenalope","50 gp"],
+    [94,94,"Wonderstone","10 gp"],[95,95,"Black Sapphire","400 gp"],[96,96,"Bloodstone","50 gp"],
+    [97,97,"Alabaster","5 sp"],[98,98,"Raindrop","500 gp"],[99,99,"Wonderstone","10 gp"],
+    [100,100,"Star Metal","7000 gp"]
+  ]
+};
+
+/* ---------------- Roll logic ---------------- */
+const d100 = () => 1 + Math.floor(Math.random()*100);
+
+function findCategory(r){ for(const [lo,hi,key] of BASE) if(r>=lo&&r<=hi) return key; }
+function findStone(catKey,r){
+  for(const e of TABLES[catKey]) if(r>=e[0]&&r<=e[1]) return {name:e[2],value:e[3]};
+  return null;
+}
+
+function draw(){
+  const r1=d100(), catKey=findCategory(r1);
+  let r2=d100(), stone=findStone(catKey,r2), reroll=0;
+  while(!stone && reroll<200){ r2=d100(); stone=findStone(catKey,r2); reroll++; }
+  return {r1,catKey,r2,stone,reroll};
+}
+
+/* ---------------- Value parsing ---------------- */
+// Returns {gp:Number, display:String, estimate:Boolean}
+function parseValue(str){
+  let estimate=false, gp=0, base=0;
+  const dice = str.match(/(\d+)d(\d+)(?:\s*-\s*(\d+))?/i);
+  if(dice){
+    const n=+dice[1], f=+dice[2], minus=dice[3]?+dice[3]:0;
+    for(let i=0;i<n;i++) base += 1+Math.floor(Math.random()*f);
+    base -= minus; if(base<0) base=0;
+    estimate=true;
+  } else {
+    const num = str.match(/(\d+)/);
+    base = num ? parseInt(num[1],10) : 0;
+  }
+  const isSilver = /\bsp\b/i.test(str);
+  gp = isSilver ? base/10 : base;
+  if(/\/\s*lb|per\s+lb|per\s+shell\s+plate/i.test(str)) estimate=true;
+
+  // Display: rolled dice resolve to a number; otherwise tidy leading zeros.
+  let display;
+  if(dice){
+    display = base + (isSilver?" sp":" gp") + " ("+str.replace(/\s+/g,"")+")";
+  } else {
+    display = base + (isSilver?" sp":" gp");
+  }
+  return {gp, display, estimate};
+}
+
+function fmtGp(n){
+  const rounded = Math.round(n*100)/100;
+  const whole = Number.isInteger(rounded) ? rounded : rounded.toFixed(2).replace(/\.?0+$/,"");
+  return whole.toLocaleString("en-US") + " gp";
+}
+
+/* ---------------- Audio ----------------
+   A struck-gem chime. Pitch and volume both rise with the stone's value,
+   log-scaled across the chart's range (~0 to 10,000 gp). */
+let actx=null, soundOn=true;
+function ensureAudio(){
+  if(!soundOn) return;
+  if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ actx=null; } }
+  if(actx && actx.state==="suspended") actx.resume();
+}
+function chime(gp){
+  if(!soundOn || !actx) return;
+  const now=actx.currentTime;
+  const norm=Math.min(1, Math.log10(Math.max(0,gp)+1)/4);   // log10(10001) ≈ 4
+  const f=196*Math.pow(2, norm*2.4);                        // ~G3 up to ~1 kHz
+  const peak=0.05+norm*0.32;                                // louder = more valuable
+  const dur=0.5+norm*1.0;                                   // richer tail for big finds
+
+  const master=actx.createGain();
+  master.gain.setValueAtTime(0.0001, now);
+  master.gain.exponentialRampToValueAtTime(peak, now+0.01);
+  master.gain.exponentialRampToValueAtTime(0.0001, now+dur);
+  master.connect(actx.destination);
+
+  // fundamental + octave + a bell partial that brightens with value
+  [[1,1,"triangle"],[2,0.45,"sine"],[3,0.05+0.2*norm,"sine"]].forEach(([mult,g,type],i)=>{
+    const o=actx.createOscillator();
+    o.type=type; o.frequency.value=f*mult;
+    o.detune.value = i ? (Math.random()*2-1)*8*norm : 0;
+    const og=actx.createGain(); og.gain.value=g;
+    o.connect(og).connect(master);
+    o.start(now); o.stop(now+dur+0.05);
+  });
+}
+
+/* ---------------- State + UI ---------------- */
+let qty=1, hoard=[], totalGp=0, anyEstimate=false, busy=false;
+
+const $=id=>document.getElementById(id);
+const reveal=$("reveal"), gemEl=$("gem"), resultEl=$("result"),
+      rollsEl=$("rolls"), manifestEl=$("manifest");
+const reduceMotion = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+
+$("seg").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b||busy) return;
+  qty=+b.dataset.q;
+  [...$("seg").children].forEach(x=>x.classList.toggle("on",x===b));
+});
+
+$("sound").addEventListener("click",()=>{
+  soundOn=!soundOn;
+  $("sound").setAttribute("aria-pressed",String(soundOn));
+  $("sound").innerHTML = soundOn ? "&#9834; Sound on" : "&#9834; Sound off";
+  if(soundOn) ensureAudio();
+});
+
+$("draw").addEventListener("click",doDraw);
+$("clear").addEventListener("click",()=>{
+  if(busy) return;
+  hoard=[]; totalGp=0; anyEstimate=false; renderManifest(); resetReveal();
+});
+
+function resetReveal(){
+  rollsEl.hidden=true;
+  gemEl.className="gem empty";
+  gemEl.style.removeProperty("--accent");
+  resultEl.innerHTML='<p class="placeholder">No stone drawn yet.<br>Pull the first one from the hoard.</p>';
+}
+
+async function doDraw(){
+  if(busy) return;
+  ensureAudio();                       // unlock audio on this user gesture
+  const n=qty, results=[];
+  for(let i=0;i<n;i++) results.push(draw());
+
+  busy=true; $("draw").disabled=true;
+  for(let i=0;i<results.length;i++){
+    await revealOne(results[i], n>1);  // every stone gets its own roll + chime
+    if(n>1) await wait(230);           // brief beat before the next one
+  }
+  busy=false; $("draw").disabled=false;
+}
+
+// Tumble the two d100s, settle on the result, log it to the hoard, and chime.
+function revealOne(res, batch){
+  return new Promise(resolve=>{
+    const v=parseValue(res.stone.value);
+    const accent=`var(--c-${res.catKey})`;
+    rollsEl.hidden=false;
+
+    const settle=()=>{
+      $("r1").textContent=res.r1; $("r2").textContent=res.r2;
+      $("r1into").textContent=CATS[res.catKey].label;
+      $("r2into").textContent=res.stone.name;
+      gemEl.className="gem"; gemEl.style.setProperty("--accent",accent);
+      resultEl.innerHTML=
+        `<div class="stone-cat" style="color:${accent}">${CATS[res.catKey].label}</div>`+
+        `<h2 class="stone-name">${res.stone.name}</h2>`+
+        `<div class="stone-value">${v.display}</div>`+
+        (res.reroll?`<div class="stone-note">re-rolled ${res.reroll} time${res.reroll>1?"s":""} (gap on table)</div>`:``);
+      reveal.classList.remove("flash"); void reveal.offsetWidth; reveal.classList.add("flash");
+
+      totalGp+=v.gp; if(v.estimate) anyEstimate=true;
+      hoard.unshift({...res, parsed:v});
+      renderManifest();
+      chime(v.gp);
+      resolve();
+    };
+
+    if(reduceMotion){ settle(); return; }
+    const ticks = batch ? 6 : 11;      // snappier tumble when rolling many
+    const tickMs = batch ? 38 : 45;
+    let k=0;
+    const t=setInterval(()=>{
+      $("r1").textContent=d100(); $("r2").textContent=d100();
+      if(++k>=ticks){ clearInterval(t); settle(); }
+    }, tickMs);
+  });
+}
+
+function renderManifest(){
+  $("clear").disabled = hoard.length===0;
+  $("count").textContent = hoard.length + (hoard.length===1?" stone":" stones");
+  $("total").textContent = (anyEstimate?"≈ ":"") + fmtGp(totalGp);
+
+  if(hoard.length===0){
+    manifestEl.innerHTML='<li class="empty-row">The manifest is empty.</li>';
+    return;
+  }
+  manifestEl.innerHTML = hoard.map(h=>{
+    const accent=`var(--c-${h.catKey})`;
+    return `<li>
+      <span class="dot" style="--rc:${accent}"></span>
+      <span class="m-name">${h.stone.name}</span>
+      <span class="m-cat">${CATS[h.catKey].label}</span>
+      <span class="m-val">${h.parsed.display.replace(/\s*\(.*\)$/,"")}</span>
+    </li>`;
+  }).join("");
+}
+</script>
+</body>
+</html>
